@@ -15,6 +15,7 @@ PAL = {
     'o': '#ff8a2b', 'y': '#ffd23f', 'g': '#3ddc84', 'gd': '#1e8f5a', 't': '#2ad4c0',
     'c': '#6fe7ff', 'b': '#3d7bff', 'bd': '#2346a8', 'w': '#f5f3ff', 'l': '#c9c6e6',
     'gr': '#8a87b0', 'd': '#4a4670', 'dd': '#2c2948', 'br': '#8b5a2b', 'brd': '#5a3a1c',
+    'yd': '#d49a0a', 'yl': '#fff3a6',
     'w1': '#142a55', 'w2': '#1b3d78', 'w3': '#245a99', 's1': '#e0b26a', 's2': '#b8843f',
 }
 COL = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in PAL.items()}
@@ -161,32 +162,47 @@ def hsh(*a):
 
 # ---------------------------------------------------------------- sprites
 
-MOUSE = [
+MOUSE = [  # a white Scyrox V8: wheel, split buttons, two side buttons on the left
     ".....kkkk.....",
     "...kkwwdwkk...",
-    "..kwwwwdwwwk..",
-    "..kwwwwkwwwk..",
-    ".kwwwwwkwwwwk.",
+    "..kwhwwdwwwk..",
+    "..khwwwkwwwk..",
+    ".kdwwwwkwwwwk.",
     ".kwwwwwwwwwwk.",
+    ".kdwwewwwewwk.",
     ".kwwwewwwewwk.",
-    ".kwwwewwwewwk.",
-    ".kwwpwwwwwpwk.",
+    ".kwwwwwwwwwwk.",
     ".kwwwwwmmwwwk.",
     ".klwwwwwwwwlk.",
     "..klwwwwwwlk..",
     "...kllllllk...",
     "....kkkkkk....",
 ]
-MOUSE_BLINK = {6: ".kwwwwwwwwwwk.", 7: ".kwwwewwwewwk."}
-MOUSE_MAP = {'e': 'k', 'p': 'pk', 'm': 'pk'}
+MOUSE_BLINK = {6: ".kdwwwwwwwwwk.", 7: ".kwwkkwwwkkwk."}
+MOUSE_MAP = {'e': 'k', 'm': 'pk', 'w': 'y', 'l': 'yd', 'h': 'yl'}  # a yellow one
 FEET = ["....kk..kk....", "...kk....kk..."]
+# a flexing arm (left side), drawn under the body so the shell outline wins
+ARM = [  # double-biceps pose, left arm; cols 9-10 overlap the shell so the shoulder joins it
+    ".kkk.......",
+    "kwhwk......",
+    "kwwwk......",
+    "kwwwk......",
+    ".kwwk.kkk..",
+    ".kwwkkwhwk.",
+    ".kwwlkwwwwk",
+    ".kwwwwwwwww",
+    "kwwwwwwwwww",
+    "kwlwwwwwllw",
+    ".kllllllkk.",
+    "..kkkkkk...",
+]
 
 
 def draw_mouse(c, x, y, f, sc=1, blink=False, run=True, cable=True):
     rows = list(MOUSE)
     if blink:
         rows[6] = MOUSE_BLINK[6]
-        rows[7] = ".kwwwkkwkkwwk."[:0] + ".kwwkkwwwkkwk."
+        rows[7] = MOUSE_BLINK[7]
     rows.append(FEET[(f // 3) % 2] if run else FEET[0])
     if cable:
         # the cord comes out of the top and trails behind, wobbling
@@ -196,7 +212,10 @@ def draw_mouse(c, x, y, f, sc=1, blink=False, run=True, cable=True):
         for a, b in zip(pts, pts[1:]):
             for t in range(sc):
                 c.line(a[0], a[1] + t, b[0], b[1] + t, 'gr')
+    pump = 0 if run else -((f // 8) % 2)
     c.sprite(x, y, rows, MOUSE_MAP, sc)
+    c.sprite(x - 8 * sc, y + (1 + pump) * sc, ARM, MOUSE_MAP, sc=sc)
+    c.sprite(x + 11 * sc, y + (1 + pump) * sc, ARM, MOUSE_MAP, sc=sc, flip=True)
 
 
 BUG = [
@@ -863,32 +882,32 @@ def heading(name, txt, icon_k):
 def stats():
     N = 48
     W, H = 240, 84
-    rows = [('RUST', 13, 'o'), ('HTML/JS', 10, 'r'), ('C++', 9, 'pk'), ('TYPESCRIPT', 8, 'b')]
+    rows = [('RUST', 12, 'o'), ('HTML/JS', 9, 'r'), ('C++', 8, 'pk'), ('TYPESCRIPT', 7, 'b')]
     frames = []
     for f in range(N):
         c = Cv(W, H, 'n1')
         c.frame(0, 0, W, H, 'n3'); c.frame(2, 2, W - 4, H - 4, 'n2')
-        c.rect(7, 13, 44, 44, 'k'); c.rect(8, 14, 42, 42, 'n0')
+        c.rect(7, 13, 62, 44, 'k'); c.rect(8, 14, 60, 42, 'n0')
         twinkle_stars(c, f, 8, 42, 20, 9, N) if False else None
         for i in range(5):
-            sx, sy = 10 + (i * 17) % 38, 16 + (i * 11) % 14
+            sx, sy = 10 + (i * 17) % 52, 16 + (i * 11) % 14
             if (f // 4 + i) % 5 < 2:
                 c.px(sx, sy, 'l')
-        c.rect(8, 50, 42, 6, 'gd'); c.rect(8, 50, 42, 1, 'g')
+        c.rect(8, 50, 60, 6, 'gd'); c.rect(8, 50, 60, 1, 'g')
         bob = (f // 6) % 2
-        draw_mouse(c, 15, 21 - bob, f, sc=2, blink=(f % 24) in (20, 21), run=False, cable=False)
+        draw_mouse(c, 24, 22 - bob, f, sc=2, blink=(f % 24) in (20, 21), run=False, cable=False)
         c.text(9, 66, 'LV 99', 'y')
         c.text(40, 66, '@', 'pk')
-        c.text(60, 9, 'TOIKRON', 'w', 2, shadow='k')
+        c.text(76, 9, 'TOIKRON', 'w', 2, shadow='k')
         for i in range(5):
             beat = (f // 4 + i) % 12 == 0
-            c.text(150 + i * 8, 12 - beat, '@', 'r' if not beat else 'pk')
+            c.text(166 + i * 8, 12 - beat, '@', 'r' if not beat else 'pk')
         for r, (lab, v, k) in enumerate(rows):
             y = 32 + r * 11
-            c.text(60, y, lab, 'l')
-            shown = min(v, f * 13 // 14)
-            for s in range(13):
-                x = 124 + s * 8
+            c.text(76, y, lab, 'l')
+            shown = min(v, f * 12 // 14)
+            for s in range(12):
+                x = 138 + s * 8
                 if s < shown:
                     c.rect(x, y + 1, 7, 5, k)
                     c.rect(x, y + 1, 7, 1, 'w' if (f - 14 - s) % 24 in (0, 1) and f > 14 else k)
