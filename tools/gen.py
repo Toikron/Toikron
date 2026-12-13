@@ -6,7 +6,8 @@ logical pixel stays one crisp square. All art here is original.
 import math, os, random
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+VERSION = 'v5'  # bump on every art change: GitHub's raw redirect drops ?query, so a new folder is the only cache-buster
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', VERSION)
 
 PAL = {
     'k': '#0b0a14', 'n0': '#0f0d1f', 'n1': '#17132e', 'n2': '#221a45', 'n3': '#2f2260',

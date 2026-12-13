@@ -2,7 +2,7 @@
 import os, sys
 from PIL import Image, ImageSequence
 
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', sys.argv[2] if len(sys.argv) > 2 else 'v5')
 rows = []
 for n in sorted(os.listdir(A)):
     if not n.endswith('.gif'):
