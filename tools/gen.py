@@ -804,13 +804,25 @@ def header():
                 c.px(x, 55, 'gd')
         title = 'TOIKRON'
         tx = (W - tw(title, 3)) // 2
-        rain = ['pk', 'o', 'y', 'g', 'c', 'm']
+        shine = -40 + f * (tw(title, 3) + 80) / N  # a glint sweeps across the gold letters
         for i, ch in enumerate(title):
             dy = round(2 * math.sin(TAU * f / N * 2 - i * .8))
-            k = rain[(i + f // 4) % 6]
-            c.text(tx + i * 18 + 3, 9 + dy + 3, ch, 'k', 3)
-            c.text(tx + i * 18, 9 + dy, ch, k, 3)
-            c.text(tx + i * 18, 9 + dy, ch, 'w', 1) if False else None
+            gx, gy = tx + i * 18, 9 + dy
+            c.text(gx + 3, gy + 3, ch, 'k', 3)
+            for j, row in enumerate(FONT[ch]):
+                for b, bit in enumerate(row):
+                    if bit != '#':
+                        continue
+                    for u in range(3):
+                        for v in range(3):
+                            x, y = gx + b * 3 + u, gy + j * 3 + v
+                            d = (x - tx) - shine + (y - 9) * .6
+                            k = 'yd' if j >= 5 else 'y'
+                            if j == 0 and v == 0:
+                                k = 'yl'
+                            if -3 <= d <= 3:
+                                k = 'w' if abs(d) <= 1 else 'yl'
+                            c.px(x, y, k)
         sub = 'GAME CHANGER DEVELOPMENT'
         sx = (W - tw(sub)) // 2
         c.text(sx, 36, sub, 'l')
@@ -844,7 +856,7 @@ def divider():
         mx = -20 + f * (W + 40) / N
         for k in range(1, 9):
             tx = mx - k * 7
-            col = ['pk', 'o', 'y', 'g', 'c', 'm'][(k + f) % 6]
+            col = ['y', 'o', 'yd'][(k + f) % 3]
             c.px(tx, 10 + round(2 * math.sin(k + f * .7)), col)
             if k % 2 == 0:
                 c.px(tx + 1, 9 + round(2 * math.sin(k + f * .7)), 'w')
@@ -862,7 +874,7 @@ def heading(name, txt, icon_k):
         c = Cv(W, H, 'n0')
         x0 = (W - tw(txt, 2)) // 2
         c.text(x0 + 2, 5, txt, 'k', 2)
-        c.text(x0, 3, txt, lambda n: rain[(n + f // 3) % 6] if txt[n] in '*@>' else 'w', 2)
+        c.text(x0, 3, txt, lambda n: icon_k if txt[n] in '*@><' else 'w', 2)
         for i in range(W):
             if (i - f * 2) % 16 < 8:
                 c.px(i, H - 2, 'n3')
