@@ -6,7 +6,7 @@ logical pixel stays one crisp square. All art here is original.
 import math, os, random
 from PIL import Image
 
-VERSION = 'v5'  # bump on every art change: GitHub's raw redirect drops ?query, so a new folder is the only cache-buster
+VERSION = 'v6'  # bump on every art change: GitHub's raw redirect drops ?query, so a new folder is the only cache-buster
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', VERSION)
 
 PAL = {
@@ -53,7 +53,7 @@ FONT_SRC = {
  '>': ".#...|..#..|...#.|....#|...#.|..#..|.#...", '<': "...#.|..#..|.#...|#....|.#...|..#..|...#.",
  '_': ".....|.....|.....|.....|.....|.....|#####", '*': ".....|..#..|#.#.#|.###.|#.#.#|..#..|.....",
  '@': ".....|.#.#.|#####|#####|.###.|..#..|.....", ' ': ".....|.....|.....|.....|.....|.....|.....",
- '?': ".###.|#...#|....#|...#.|..#..|.....|..#..", ',': ".....|.....|.....|.....|.....|..#..|.#...",
+ "'": "..#..|..#..|.#...|.....|.....|.....|.....", '?': ".###.|#...#|....#|...#.|..#..|.....|..#..", ',': ".....|.....|.....|.....|.....|..#..|.#...",
  '=': ".....|.....|#####|.....|#####|.....|.....", '#': ".#.#.|#####|.#.#.|.#.#.|.#.#.|#####|.#.#.",
 }
 FONT = {k: v.split('|') for k, v in FONT_SRC.items()}
@@ -217,6 +217,17 @@ def draw_mouse(c, x, y, f, sc=1, blink=False, run=True, cable=True):
     c.sprite(x, y, rows, MOUSE_MAP, sc)
     c.sprite(x - 8 * sc, y + (1 + pump) * sc, ARM, MOUSE_MAP, sc=sc)
     c.sprite(x + 11 * sc, y + (1 + pump) * sc, ARM, MOUSE_MAP, sc=sc, flip=True)
+
+
+FLAME = [
+    ["..r..", ".rr..", ".ror.", "rooor", "royor", "royyr", ".ryr."],
+    ["...r.", "..rr.", ".ror.", "roorr", "royor", "ryyor", ".ryr."],
+    [".r...", ".rr..", "rorr.", "rooor", "royor", "royyr", ".ryr."],
+]
+
+
+def draw_fire(c, x, y, f, sc=1):
+    c.sprite(x, y, FLAME[(f // 2) % 3], sc=sc)
 
 
 BUG = [
@@ -866,7 +877,7 @@ def divider():
     save('divider.gif', frames, ms=60, scale=4)
 
 
-def heading(name, txt, icon_k):
+def heading(name, txt, icon_k, fire=False):
     N = 32
     W, H = 240, 22
     frames = []
@@ -875,13 +886,19 @@ def heading(name, txt, icon_k):
         c = Cv(W, H, 'n0')
         x0 = (W - tw(txt, 2)) // 2
         c.text(x0 + 2, 5, txt, 'k', 2)
-        c.text(x0, 3, txt, lambda n: icon_k if txt[n] in '*@><' else 'w', 2)
+        c.text(x0, 3, txt, lambda n: icon_k if txt[n] in '*><' else 'w', 2)
+        if fire:
+            draw_fire(c, x0 - 18, 3, f, 2)
+            draw_fire(c, x0 + tw(txt, 2) + 8, 3, f + 3, 2)
         for i in range(W):
             if (i - f * 2) % 16 < 8:
                 c.px(i, H - 2, 'n3')
         rnd = random.Random(len(txt))
         for i in range(10):
-            sx = rnd.choice((rnd.randrange(4, x0 - 6), rnd.randrange(x0 + tw(txt, 2) + 6, W - 4)))
+            spans = [r for r in ((4, x0 - 22), (x0 + tw(txt, 2) + 22, W - 4)) if r[1] > r[0]]
+            if not spans:
+                break
+            sx = rnd.randrange(*rnd.choice(spans))
             sy = rnd.randrange(3, H - 4)
             if (f // 2 + i * 3) % 8 < 3:
                 c.px(sx, sy, 'w')
@@ -910,11 +927,11 @@ def stats():
         bob = (f // 6) % 2
         draw_mouse(c, 24, 22 - bob, f, sc=2, blink=(f % 24) in (20, 21), run=False, cable=False)
         c.text(9, 66, 'LV 99', 'y')
-        c.text(40, 66, '@', 'pk')
+        draw_fire(c, 40, 66, f)
         c.text(76, 9, 'TOIKRON', 'w', 2, shadow='k')
         for i in range(5):
             beat = (f // 4 + i) % 12 == 0
-            c.text(166 + i * 8, 12 - beat, '@', 'r' if not beat else 'pk')
+            draw_fire(c, 166 + i * 8, 12, f + i * 2)
         for r, (lab, v, k) in enumerate(rows):
             y = 32 + r * 11
             c.text(76, y, lab, 'l')
@@ -968,7 +985,7 @@ def footer():
         msg = 'THANKS FOR VISITING'
         c.text((W - tw(msg)) // 2 - 40, 6, msg, 'l') if False else None
         c.text(14, 8, msg, 'l')
-        c.text(14 + tw(msg) + 4, 8, '@', 'pk' if (f // 5) % 2 else 'r')
+        draw_fire(c, 14 + tw(msg) + 4, 8, f)
         frames.append(c)
     save('footer.gif', frames, ms=90, scale=4)
 
@@ -977,7 +994,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     header()
     divider()
-    heading('h-love.gif', '@ THINGS I LOVE @', 'pk')
+    heading('h-interests.gif', "I'M INTERESTED IN", 'o', fire=True)
     heading('h-quests.gif', '> QUEST LOG <', 'y')
     heading('h-stats.gif', '* PLAYER STATS *', 'c')
     stats()
